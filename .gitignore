@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+ket-qua/
+python-ve-hinh.txt
