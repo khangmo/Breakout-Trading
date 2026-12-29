@@ -98,7 +98,7 @@ def markdown(rows, when: str) -> str:
                                                      if any(r["group"] == g for r in rows)), "",
            "| " + " | ".join(HEAD) + " |", "|" + "---|" * len(HEAD)]
     out += ["| " + " | ".join(str(r[k]).replace("|", "/") for k in KEYS) + " |" for r in rows]
-    out += ["", "Kịch bản có điều kiện theo 8 video, chưa backtest, không phải lời khuyên đầu tư. Quét nhiều mã dễ gặp tín hiệu ngẫu nhiên."]
+    out += ["", "Kịch bản có điều kiện theo 8 video. Backtest chưa thấy lợi thế (lỗ sau phí). Không phải lời khuyên đầu tư. Quét nhiều mã dễ gặp tín hiệu ngẫu nhiên."]
     return "\n".join(out) + "\n"
 
 
@@ -119,7 +119,7 @@ figure img{{display:block;width:100%;cursor:zoom-in}} figcaption{{font-size:12px
 #cap{{position:absolute;top:8px;left:12px;color:#fff;font-size:14px}}
 </style></head><body>
 <h1>Quét breakout {when}</h1>
-<p>{summary}</p><p>Kịch bản có điều kiện theo 8 video, chưa backtest, không phải lời khuyên đầu tư. Bấm hình để phóng to, ← → đổi hình, Esc đóng.</p>
+<p>{summary}</p><p>Kịch bản có điều kiện theo 8 video. Backtest chưa thấy lợi thế (lỗ sau phí). Không phải lời khuyên đầu tư. Bấm hình để phóng to, ← → đổi hình, Esc đóng.</p>
 <div class="wrap">{table}</div>
 <h2>Hình ({count})</h2><div class="grid">{figures}</div>
 <div id="box" role="dialog" aria-modal="true"><span id="cap"></span><img alt=""></div>

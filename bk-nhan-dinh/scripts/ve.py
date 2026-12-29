@@ -70,7 +70,7 @@ def candles(ax, b, start, e34, e89, lw=1.2):
 def time_axis(ax, b, start, n, tz, daily):
     step = max(1, n // 6)
     ticks = list(range(0, n, step))
-    fmt = "%m/%Y" if daily else "%d/%m %Hh"
+    fmt = "%d/%m/%y" if daily else "%d/%m %Hh"
     ax.set_xticks(ticks)
     ax.set_xticklabels([(b.t[start + x] + timedelta(hours=tz)).strftime(fmt) for x in ticks], fontsize=8, color=MUTED)
     ax.tick_params(axis="y", labelsize=8, colors=MUTED)
@@ -250,7 +250,7 @@ def setup_chart(res, frames, path, tz):
         gate = " · ".join(f"{bk.NAMES[k]}: {WORD[v['side']]}" for k, v in res["frames"].items())
         card += ["Chưa có điểm vào theo ba cách.", gate]
     ax.hlines(b.c[-1], n - 1, n + 2, color=INK, lw=1, ls=":", zorder=8)
-    right.append((b.c[-1], f"giá {f(b.c[-1])}", INK))
+    right.append((b.c[-1], f"đóng {bk.NAMES[frame]} {f(b.c[-1])}", INK))
     labels(ax, right, ylim, n + 20.6)
     early = range(start, start + max(1, n // 3))                 # thẻ kết luận đặt ở góc ít nến hơn
     low_corner = max(b.h[i] for i in early) > ylim[0] + 0.68 * (ylim[1] - ylim[0]) and min(b.l[i] for i in early) > ylim[0] + 0.30 * (ylim[1] - ylim[0])

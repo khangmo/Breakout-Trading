@@ -52,4 +52,10 @@ Người dùng đưa CSV của sàn (cột time, open, high, low, close) thì d�
 
 ## Kết quả backtest
 
-BACKTEST_PLACEHOLDER
+**Chưa thấy lợi thế.** Backtest cơ học ngày 29/12/2026 (`backtest/README.md` trong repo), đúng ngưỡng đang dùng, R tính sau phí:
+
+- 24 cặp FOREX và vàng, vào 1h, 3.133 lệnh (5/2025 đến 12/2026): **-0,12 R mỗi lệnh**, lỗ ở cả hai nửa kỳ, cả mua lẫn bán. Trước phí cũng chỉ quanh hòa (-0,03 R).
+- Theo cách vào: vùng chí mạng -0,08 R (vẫn hơn vào ngẫu nhiên, -0,19 R), breakout -0,16 R (không khác ngẫu nhiên đáng kể), vùng giá trị -0,18 R (kém hơn ngẫu nhiên).
+- Vào 15m chỉ có 60 ngày: quanh 0 R, chưa kết luận được. Crypto (BTC, ETH, SOL): lỗ cả hai khung.
+
+Nên: không nói bộ này có lợi thế, không coi kết quả quét là tín hiệu. Người dùng hỏi hiệu quả thì nói đúng các số trên. Muốn đổi ngưỡng thì phải backtest lại, và đừng chọn ngưỡng theo chính dữ liệu dùng để chấm.

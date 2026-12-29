@@ -99,8 +99,9 @@ def step_exit(o, h, l, c, sl, tp, held, max_hold):
     return None
 
 
-def r_multiple(entry, sl, exit_price, cost):
-    risk = entry - sl + cost
+def r_multiple(entry, sl, exit_price, cost, plan=None):
+    """R tính theo rủi ro LÚC ĐẶT LỆNH (plan - sl): lệnh chờ khớp nhảy giá tốt hơn không được làm mẫu số nhỏ lại."""
+    risk = (entry if plan is None else plan) - sl + cost
     return (exit_price - entry - cost) / risk if risk > 0 else 0.0
 
 
@@ -202,7 +203,7 @@ def walk(symbol: str, frames: dict, frame: str, opts: dict) -> list:
             if entry - sl <= 0 or tp <= entry:
                 continue
             seen.add(kind)
-            item = {"dir": direction, "entry": entry, "sl": sl, "tp": tp, "cost": cost, "rr": s["targets"][0]["rr"], "made": i,
+            item = {"dir": direction, "entry": entry, "plan": entry, "sl": sl, "tp": tp, "cost": cost, "rr": s["targets"][0]["rr"], "made": i,
                     "i": i, "fill_i": i, "atr": atr_all[i], "kinds": "+".join(s["kinds"]), "signal": b.t[i]}
             if market:
                 open_pos[kind] = item
@@ -222,8 +223,8 @@ def close(symbol, frame, kind, b, pos, i, exit_price, reason) -> dict:
     return {"symbol": symbol, "asset": bk.kind_of(symbol), "frame": frame, "type": kind, "kinds": pos["kinds"],
             "side": "MUA" if d > 0 else "BAN", "signal": pos["signal"].isoformat(), "filled": b.t[pos["fill_i"]].isoformat(),
             "exit_time": b.t[i].isoformat(), "entry": d * pos["entry"], "sl": d * pos["sl"], "tp": d * pos["tp"], "exit": d * exit_price,
-            "r": r_multiple(pos["entry"], pos["sl"], exit_price, pos["cost"]), "rr": pos["rr"], "reason": reason,
-            "sl_atr": (pos["entry"] - pos["sl"]) / pos["atr"], "tp_atr": (pos["tp"] - pos["entry"]) / pos["atr"], "cost": pos["cost"]}
+            "r": r_multiple(pos["entry"], pos["sl"], exit_price, pos["cost"], pos["plan"]), "rr": pos["rr"], "reason": reason,
+            "sl_atr": (pos["plan"] - pos["sl"]) / pos["atr"], "tp_atr": (pos["tp"] - pos["plan"]) / pos["atr"], "cost": pos["cost"]}
 
 
 def random_sums(symbol: str, frames: dict, frame: str, trades: list, runs: int = RANDOM_RUNS) -> dict:
@@ -260,7 +261,10 @@ def job(args):
         if any(f not in frames or len(frames[f]) < 200 for f in need):
             return symbol, frame, [], {}, None, "thiếu nến"
         trades = walk(symbol, frames, frame, opts)
-        span = (frames[frame].t[150].isoformat(), frames[frame].t[-1].isoformat())
+        usable = [i for i, (_, idx) in enumerate(gates(frames, frame)) if i >= 150 and min(idx.values()) >= 99]
+        if not usable:
+            return symbol, frame, [], {}, None, "không đủ nến khung lớn để khởi động"
+        span = (frames[frame].t[usable[0]].isoformat(), frames[frame].t[-1].isoformat())
         return symbol, frame, trades, random_sums(symbol, frames, frame, trades), span, ""
     except Exception as exc:  # noqa: BLE001
         return symbol, frame, [], {}, None, f"{type(exc).__name__}: {exc}"
@@ -422,6 +426,7 @@ def selftest() -> int:
     check("chạm mục tiêu thì thoát ở mục tiêu, quá giờ thì thoát ở giá đóng", step_exit(100, 105, 99, 101, 98, 104, 1, 10) == (104, "tp")
           and step_exit(100, 101, 99, 100.5, 98, 104, 10, 10) == (100.5, "het-gio") and step_exit(100, 101, 99, 100, 98, 104, 1, 10) is None)
     check("R sau phí: vào 100, dừng 99, thoát 102, phí 0.1", abs(r_multiple(100, 99, 102, 0.1) - (1.9 / 1.1)) < 1e-9)
+    check("lệnh chờ khớp nhảy giá: R vẫn chia cho rủi ro lúc đặt lệnh", abs(r_multiple(99.2, 99, 104, 0.1, plan=100) - (4.7 / 1.1)) < 1e-9)
     frames = bk.load_dir(os.path.join(os.path.dirname(HERE), "evals", "btcusdt"))   # nến BTCUSDT thật đã lưu
     g = gates(frames, "h1")
     check("đa khung không nhìn trước: nến khung lớn chỉ tính khi đã đóng", all(

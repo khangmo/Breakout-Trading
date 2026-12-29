@@ -42,7 +42,16 @@ backtest/       kết quả backtest
 
 ## Kết quả backtest
 
-BACKTEST_PLACEHOLDER
+**Chưa thấy lợi thế.** Đã backtest cơ học đúng ngưỡng đang dùng, tính sau phí và không chỉnh ngưỡng theo kết quả:
+
+| Phạm vi | Số lệnh | R mỗi lệnh | Ghi chú |
+|---|---|---|---|
+| 24 cặp FOREX và vàng, vào 1h (5/2025 đến 12/2026) | 3.133 | -0,12 | trước phí khoảng -0,03 |
+| riêng vùng chí mạng | 1.818 | -0,08 | vẫn hơn vào ngẫu nhiên (-0,19) |
+| 24 cặp FOREX và vàng, vào 15m (60 ngày) | 893 | 0,00 | mẫu ngắn, nửa đầu lãi nửa sau lỗ |
+| BTC, ETH, SOL, vào 1h | 506 | -0,19 | không hơn vào ngẫu nhiên |
+
+Chi tiết và biểu đồ: [backtest/README.md](backtest/README.md).
 
 ## Nguồn và giới hạn
 

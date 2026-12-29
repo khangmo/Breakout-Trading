@@ -715,7 +715,7 @@ def report(res: dict, tz: float = 7.0, equity=None, risk=None, quote_usd=None) -
     lines += ["", "## 6. Lưu ý"]
     lines += [f"- {w}" for w in res["warnings"]]
     lines += [f"- Phí đã trừ vào RR: {f(res['cost'])} (giả định).",
-              "- Luật lấy từ 8 video, ngưỡng số là tham số người soạn đặt; chưa backtest. Đây không phải lời khuyên đầu tư."]
+              "- Luật lấy từ 8 video, ngưỡng số là tham số người soạn đặt. Backtest chưa thấy lợi thế (lỗ sau phí). Đây không phải lời khuyên đầu tư."]
     return "\n".join(lines)
 
 
